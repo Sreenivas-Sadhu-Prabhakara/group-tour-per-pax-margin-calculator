@@ -1,0 +1,6 @@
+{
+  "name": "group-tour-per-pax-margin-calculator",
+  "private": true,
+  "license": "MIT",
+  "scripts": { "test": "node --test" }
+}

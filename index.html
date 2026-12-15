@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'">
+  <title>Group-tour per-pax margin calculator · Open MSME</title>
+  <meta name="description" content="Price a group tour the way its costs really behave: stepped vehicle and guide costs, twin-share room occupancy with an explicit single supplement, and the per-passenger price at every group size — free for tour operators in India and the Philippines.">
+  <meta name="color-scheme" content="light dark">
+  <meta property="og:title" content="Group-tour per-pax margin calculator · Open MSME">
+  <meta property="og:description" content="Stepped costs, twin-share occupancy and margin-on-cost vs margin-on-price — with the per-pax curve across group sizes, not one break-even number.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/style.css">
+  <link rel="stylesheet" href="assets/accent.css">
+  <link rel="stylesheet" href="assets/tool.css">
+  <script src="assets/theme-init.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">
+        <span class="dot"></span><b>Open MSME</b><span class="tag">group-tour margin</span>
+      </a>
+      <span class="sp"></span>
+      <a class="home" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>
+      <button class="themer" data-themer type="button">Theme</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="wrap">
+        <div class="eyebrow">Tours &amp; travel · India &amp; Philippines</div>
+        <h1>Group-tour per-pax margin calculator</h1>
+        <p class="lede">Price a group the way its costs actually behave. A coach seats 16, so the 17th passenger buys a whole second coach. Twin-share does not divide evenly, so 7 passengers is 3 twins plus 1 single. This calculator steps where your costs step, and shows the per-passenger price at every group size — including the sizes where one more passenger costs you money.</p>
+        <div class="who">
+          <span class="pill">Tour operators &amp; DMCs</span>
+          <span class="pill">Capacity-stepped costs</span>
+          <span class="pill">Twin-share occupancy</span>
+        </div>
+      </div>
+    </section>
+
+    <div class="wrap">
+      <div class="cols calc">
+        <section class="card">
+          <h2>Costs</h2>
+
+          <div class="field">
+            <label id="cur-label">Currency</label>
+            <div class="seg" role="group" aria-labelledby="cur-label">
+              <button type="button" data-cur="INR" aria-pressed="true">₹ INR</button>
+              <button type="button" data-cur="PHP" aria-pressed="false">₱ PHP</button>
+            </div>
+          </div>
+
+          <div class="row2">
+            <div class="field">
+              <label for="pax">Group size <span class="hint">passengers</span></label>
+              <div class="inp"><input type="number" id="pax" min="1" max="500" step="1" inputmode="numeric" value="12"></div>
+            </div>
+            <div class="field">
+              <label for="maxpax">Show sizes up to <span class="hint">for the curve</span></label>
+              <div class="inp"><input type="number" id="maxpax" min="1" max="60" step="1" inputmode="numeric" value="24"></div>
+            </div>
+          </div>
+
+          <fieldset class="blk">
+            <legend>Cost lines</legend>
+            <p class="mode-note">per passenger = rate × pax · fixed = rate once · stepped = rate × number of units, where one unit covers up to N passengers.</p>
+            <div class="scrollx">
+              <table class="lines">
+                <thead>
+                  <tr>
+                    <th scope="col">What</th>
+                    <th scope="col">How it behaves</th>
+                    <th scope="col">Rate per unit</th>
+                    <th scope="col">Covers up to</th>
+                    <th scope="col"><span class="hint">·</span></th>
+                  </tr>
+                </thead>
+                <tbody id="lines"></tbody>
+              </table>
+            </div>
+            <div class="btnrow">
+              <button class="btn ghost" id="add-line" type="button">+ Add a cost line</button>
+            </div>
+          </fieldset>
+
+          <fieldset class="blk">
+            <legend>Accommodation</legend>
+            <div class="row2">
+              <div class="field">
+                <label for="nights">Nights</label>
+                <div class="inp"><input type="number" id="nights" min="1" max="365" step="1" inputmode="numeric" placeholder="e.g. 3"></div>
+              </div>
+              <div class="field">
+                <label for="twin">Twin room, per night</label>
+                <div class="inp has-pre"><span class="pre cursym">₹</span><input type="number" id="twin" min="0" step="0.01" inputmode="decimal" placeholder="whole room"></div>
+              </div>
+            </div>
+            <div class="row2">
+              <div class="field">
+                <label for="single">Single room, per night</label>
+                <div class="inp has-pre"><span class="pre cursym">₹</span><input type="number" id="single" min="0" step="0.01" inputmode="decimal" placeholder="whole room"></div>
+              </div>
+              <div class="field">
+                <label for="triple">Triple room, per night</label>
+                <div class="inp has-pre"><span class="pre cursym">₹</span><input type="number" id="triple" min="0" step="0.01" inputmode="decimal" placeholder="whole room"></div>
+              </div>
+            </div>
+            <label class="chk"><input type="checkbox" id="allow-triple">
+              <span>Put the odd passenger in a <b>triple</b> instead of a single (groups of 3 or more)</span></label>
+            <div class="field">
+              <label id="sup-label">An odd group leaves one single room. Its supplement is paid by</label>
+              <div class="seg" role="group" aria-labelledby="sup-label">
+                <button type="button" data-sup="lone" aria-pressed="true">the lone traveller</button>
+                <button type="button" data-sup="spread" aria-pressed="false">the whole group</button>
+              </div>
+            </div>
+          </fieldset>
+
+          <fieldset class="blk">
+            <legend>Margin</legend>
+            <div class="row2">
+              <div class="field">
+                <label for="margin">Margin</label>
+                <div class="inp has-suf"><input type="number" id="margin" min="0" step="0.01" inputmode="decimal" value="20"><span class="suf">%</span></div>
+              </div>
+              <div class="field">
+                <label for="target">Target price per pax <span class="hint">optional</span></label>
+                <div class="inp has-pre"><span class="pre cursym">₹</span><input type="number" id="target" min="0" step="0.01" inputmode="decimal" placeholder="what you'll quote"></div>
+              </div>
+            </div>
+            <div class="field">
+              <label id="mode-label">Apply that percentage as</label>
+              <div class="seg" role="group" aria-labelledby="mode-label">
+                <button type="button" data-mode="markup" aria-pressed="true">markup on cost</button>
+                <button type="button" data-mode="margin" aria-pressed="false">margin on price</button>
+              </div>
+              <p class="mode-note" id="mode-note">price = cost × (1 + 20%)</p>
+            </div>
+          </fieldset>
+        </section>
+
+        <section class="card sticky">
+          <h2>Quote at this group size</h2>
+
+          <div class="prob" id="prob" hidden>
+            <h3 id="prob-title">Nothing to price yet</h3>
+            <ul id="prob-list"></ul>
+          </div>
+
+          <div class="result-primary" id="price-box" hidden>
+            <div class="k" id="price-k">Price per passenger</div>
+            <div class="v" id="price-main">—</div>
+            <div class="sub" id="price-sub">—</div>
+          </div>
+
+          <div class="scrollx" id="bd-wrap" hidden>
+            <table class="breakdown"><tbody id="bd"></tbody></table>
+          </div>
+
+          <div class="btnrow">
+            <button class="btn ghost" id="example" type="button">Load a worked example</button>
+            <button class="btn ghost" id="print" type="button">Print / Save PDF</button>
+            <button class="btn ghost" id="reset" type="button">Clear</button>
+          </div>
+        </section>
+      </div>
+
+      <section class="curve">
+        <h2>Per-passenger price at every group size</h2>
+        <div class="flag" id="worse-flag">Enter costs to see the curve.</div>
+        <div class="scrollx">
+          <table class="cv">
+            <thead>
+              <tr>
+                <th scope="col" class="num">Pax</th>
+                <th scope="col" class="rooms">Rooms</th>
+                <th scope="col" class="num">Group cost</th>
+                <th scope="col" class="num">Cost / pax</th>
+                <th scope="col" class="num">Price / pax</th>
+                <th scope="col" class="num">Δ</th>
+                <th scope="col" class="num">vs target</th>
+                <th scope="col" class="why">What changed</th>
+              </tr>
+            </thead>
+            <tbody id="cv"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="prose">
+        <h2>How it works</h2>
+        <p>A group tour is not a fixed cost divided by a headcount. Most of what operators call "fixed" is really <strong>stepped</strong>: one coach seats sixteen, one guide handles twelve, a permit may be sold in blocks. Below the step the cost per head falls as the group grows; the moment the group crosses a step the cost per head <em>jumps</em>. That jump is where money is lost, and a smooth <code>fixed ÷ pax</code> curve hides it completely.</p>
+        <p>So every cost line here declares how it behaves. <strong>Per passenger</strong> is <code>rate × pax</code> — meals, entry tickets, insurance. <strong>Fixed</strong> is charged once whatever the size. <strong>Stepped</strong> is <code>rate × ceil(pax ÷ capacity)</code>: you tell it how many passengers one unit covers, and it buys whole units. Per passenger is simply a step of capacity one, and fixed is a step with no limit; the three names are kept because that is how an operator reads a cost sheet.</p>
+
+        <h2>Twin-share does not divide evenly</h2>
+        <p>Rooms are quoted per room, not per head, so an odd group never splits cleanly. Seven passengers is three twins plus one single. The single room costs more per head than half a twin, and the difference — the <strong>single supplement</strong> — has to land somewhere. This tool makes that an explicit choice rather than an accident of integer division:</p>
+        <ul>
+          <li><strong>The lone traveller pays it.</strong> Everyone carries an equal share of the quote without the supplement, and the single pays that share plus the supplement. Two prices come out of the quote, and both are shown.</li>
+          <li><strong>The whole group pays it.</strong> The supplement stays inside the group total and everyone pays one identical price.</li>
+        </ul>
+        <p>Allowing a <strong>triple</strong> is the third answer: the odd passenger joins a triple room, there is no single, and no supplement exists to allocate. The tool will not choose a triple for you — it only does so when you tick the box and give it a triple rate, because that is a decision about what you are selling, not an optimisation.</p>
+
+        <h2>Break-even is not a single number</h2>
+        <p>Because costs step, the per-passenger price <strong>is not monotonic</strong>. Adding one passenger can push the group over a vehicle or guide threshold and raise the price per head. A single break-even headcount would therefore be misleading: a group size that clears your target can stop clearing it one passenger later. The table above prices every size, names the step that changed at that size, and highlights in amber each size where adding a passenger makes things worse. If you enter a target price per passenger, it also shows the smallest size that covers cost — and warns you when that stops holding further up the curve.</p>
+
+        <h2>Margin on cost and margin on price are different numbers</h2>
+        <p>This is the most common mix-up in tour quoting. A <strong>markup on cost</strong> adds the percentage to what you paid: <code>price = cost × (1 + m)</code>. A <strong>margin on price</strong> leaves the percentage inside what you charge: <code>price = cost ÷ (1 − m)</code>. On a cost of 100 these are <em>not</em> the same — a 25% markup gives 125, a 25% margin gives 133.34. A 25% markup is only a 20% margin. Pick the mode explicitly; the quote always names which one produced the price, and the breakdown states the margin actually achieved on what you collect.</p>
+
+        <details class="assumptions">
+          <summary>Assumptions, rounding and units</summary>
+          <p><strong>Every rate is your own input.</strong> This tool ships no prices, no vehicle sizes, no room rates and no commission table. There is nothing to be out of date.</p>
+          <p><strong>Money is held in whole paise or centavos</strong> (integers), never in binary floating point, so no rupee or peso drifts as the arithmetic runs. The currency toggle only changes the symbol and digit grouping; nothing is converted between currencies.</p>
+          <p><strong>Rounding: every money division rounds up.</strong> Per-passenger prices, the per-head share of a twin room and the marked-up price are all rounded up to the next paisa or centavo, so you never under-recover cost or margin. Rounding up means the per-passenger prices collect slightly <em>more</em> than the group price — at most one minor unit per passenger. That residue is shown as a separate "rounding surplus" row rather than being quietly absorbed, and the quoted per-passenger prices always sum exactly to the "collected" figure.</p>
+          <p><strong>Percentages</strong> are held to two decimal places. A margin on price of 100% or more is refused rather than divided by zero.</p>
+          <p><strong>A missing figure is never a zero.</strong> A blank cost line is skipped, not costed at nothing. A stepped cost with no capacity, a room rate with no nights, or an odd group with no single rate and no triple allowed stops the quote and says why — an under-stated cost that looks like a price is worse than no price at all. With nothing entered, this tool shows no price.</p>
+          <p><strong>Group sizes that cannot be housed are reported, not skipped.</strong> If you give no single-room rate and allow no triple, odd group sizes genuinely have nowhere to put the odd passenger, and the curve says so for those rows instead of printing a cheerful number.</p>
+        </details>
+
+        <div class="note">An estimating aid for your own costs, not a quotation system and not advice. Confirm vehicle capacities, room rates, permit rules and any taxes or commissions that apply to your itinerary before you send a price. Nothing you type leaves your browser — there is no server, no account and no network call.</div>
+
+        <h2>Open MSME</h2>
+        <p>Part of <a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">Open MSME</a> — open-source tools for micro and small businesses in India and the Philippines. MIT licensed; use it, copy it, change it.</p>
+      </section>
+    </div>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap">
+      <span>Open MSME · open-source tool for MSMEs in India &amp; the Philippines · MIT</span>
+      <span><a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a></span>
+    </div>
+  </footer>
+
+  <!-- One cost-line row, cloned per line. Trap 12: every <option> carries an explicit
+       value="" attribute. An <option> without one submits its own label text, which has
+       already turned a placeholder label into a stored value elsewhere in this catalog.
+       pricing.js validates the kind against its own list and reports an unknown type
+       rather than trusting whatever the control hands over. -->
+  <template id="row-tpl">
+    <tr>
+      <td class="lbl"><input type="text" class="f-label" maxlength="48" placeholder="e.g. Coach" aria-label="Cost line name"></td>
+      <td class="knd">
+        <select class="f-kind" aria-label="How this cost behaves">
+          <option value="perPax">per pax</option>
+          <option value="fixed">fixed</option>
+          <option value="step">stepped</option>
+        </select>
+      </td>
+      <td class="amt"><input type="number" class="f-amt" min="0" step="0.01" inputmode="decimal" aria-label="Rate per unit"></td>
+      <td class="cap"><input type="number" class="f-cap" min="1" max="500" step="1" inputmode="numeric" placeholder="pax" aria-label="Passengers one unit covers"></td>
+      <td><button type="button" class="x f-del" aria-label="Remove this cost line">✕</button></td>
+    </tr>
+  </template>
+
+  <script src="assets/ui.js"></script>
+  <script src="assets/pricing.js"></script>
+  <script src="assets/app.js"></script>
+</body>
+</html>
